@@ -8,6 +8,14 @@ BASHRC="$HOME/.bashrc"
 SOURCE_LINE='[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh"'
 
 mkdir -p "$CONFIG_DIR"
+
+# Keep a backup before replacing an existing installation.
+if [[ -f "$FUNCTIONS_FILE" ]] && ! cmp -s "$SCRIPT_DIR/src/yt-ya.sh" "$FUNCTIONS_FILE"; then
+    backup="${FUNCTIONS_FILE}.bak.$(date +%Y%m%d-%H%M%S)"
+    cp -p -- "$FUNCTIONS_FILE" "$backup"
+    printf 'Backup created: %s\n' "$backup"
+fi
+
 install -m 0644 "$SCRIPT_DIR/src/yt-ya.sh" "$FUNCTIONS_FILE"
 
 touch "$BASHRC"
@@ -18,7 +26,8 @@ if ! grep -Fqx "$SOURCE_LINE" "$BASHRC"; then
     } >> "$BASHRC"
 fi
 
-printf 'Installed functions to: %s\n' "$FUNCTIONS_FILE"
-printf 'Added loader to: %s\n' "$BASHRC"
-printf '\nRun this to activate now:\n  source ~/.bashrc\n'
-printf 'Dependencies on Arch Linux:\n  sudo pacman -S --needed mpv yt-dlp\n'
+printf 'Installed yt-ya %s to: %s\n' "2.0.0" "$FUNCTIONS_FILE"
+printf 'Bash loader checked: %s\n' "$BASHRC"
+printf '\nActivate in the current terminal:\n  source ~/.bashrc\n'
+printf '\nArch Linux dependencies:\n'
+printf '  sudo pacman -S --needed mpv yt-dlp fzf\n'
