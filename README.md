@@ -1,74 +1,138 @@
 # yt-ya
 
-A minimal Bash helper for searching YouTube and playing results with **MPV** and **yt-dlp**.
+Minimal cross-platform command-line YouTube search and playback helpers.
+
+**Current release target: v2.1.0**
 
 ## Commands
 
-```bash
-yt lofi hip hop       # Search and play video
-ya jazz for studying  # Search and play audio only
-yt-ya --help          # Show help
-yt-ya --version       # Show version
+```text
+yt <search terms>       Search and play video
+ya <search terms>       Search and play audio only
+yt-ya --help            Show help
+yt-ya --version         Show version
 ```
 
-When `fzf` is installed, `yt` and `ya` show up to 10 search results for interactive selection. Press `Enter` to play a result or `Esc` to cancel.
+When `fzf` is installed, the commands show up to 10 search results for interactive selection. Press Enter to play or Esc to cancel. Without `fzf`, direct MPV/yt-dlp playback is used.
 
-If `fzf` is not installed, the original direct-search playback behavior is retained.
+This project does not download media.
 
-## Requirements
+## Platform support
 
-Required:
-- Bash
-- [MPV](https://mpv.io/)
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+| Platform | Shell integration | Status in this release |
+|---|---|---|
+| Linux distributions | Bash | Supported by implementation; tested syntax |
+| macOS | Zsh | Implementation included; requires testing on macOS |
+| macOS | Bash | Uses Linux Bash integration; requires testing on macOS |
+| Windows 10/11 | PowerShell | Implementation included; requires testing on Windows |
+| Windows CMD | — | Not supported |
+| WSL | Bash | Use Linux instructions inside WSL |
+
+Platform availability is not the same as a completed runtime test. See the release notes and test checklist.
+
+## Dependencies
+
+Required on every platform:
+- MPV
+- yt-dlp
 
 Optional:
-- [fzf](https://github.com/junegunn/fzf) for interactive result selection
+- fzf (interactive result selection)
 
-On Arch Linux:
+### Arch Linux / CachyOS
 
 ```bash
 sudo pacman -S --needed mpv yt-dlp fzf
 ```
 
-## Install
+### Debian / Ubuntu
 
 ```bash
-git clone https://github.com/raswi-iwa/yt-ya.git
-cd yt-ya
+sudo apt update
+sudo apt install mpv fzf
+```
+
+Install or update `yt-dlp` using a current method documented by the yt-dlp project if the distribution package is too old.
+
+### macOS
+
+Using Homebrew:
+
+```bash
+brew install mpv yt-dlp fzf
+```
+
+### Windows
+
+Install MPV, yt-dlp, and optionally fzf, then ensure their executable directories are on `PATH`. For example, with WinGet where package IDs are available:
+
+```powershell
+winget install mpv.mpv
+winget install yt-dlp.yt-dlp
+```
+
+Install fzf using its official Windows installation instructions.
+
+## Install
+
+### Linux (Bash)
+
+```bash
 chmod +x install.sh
 ./install.sh
 source ~/.bashrc
 ```
 
-The installer places the functions at `~/.config/bash/yt-ya.sh` (or `$XDG_CONFIG_HOME/bash/yt-ya.sh`) and adds one loader line to `~/.bashrc` only if it is not already present. It does not replace `.bashrc`. If an older installed function file would be overwritten, a timestamped backup is created.
+The Linux installer retains the v2.0.0 integration path: `~/.config/bash/yt-ya.sh`, and adds a guarded loader line to `~/.bashrc`. Existing installed function files are backed up before replacement.
 
-## Update
+### macOS (Zsh)
 
-Pull the latest project files, then run:
-
-```bash
+```zsh
+chmod +x install.sh
 ./install.sh
-source ~/.bashrc
+source ~/.zshrc
 ```
+
+The installer selects the Zsh integration when running on macOS with Zsh as the login shell.
+
+### Windows (PowerShell)
+
+Open PowerShell in the project directory:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+.\install.ps1
+. $PROFILE
+```
+
+The installer copies the integration to `%LOCALAPPDATA%\yt-ya` and adds a source line to the current PowerShell profile if it is not already present. Review the script before running it.
 
 ## Uninstall
 
-From the project directory:
+Linux/macOS:
 
 ```bash
 ./uninstall.sh
-source ~/.bashrc
 ```
 
-The uninstaller removes the installed function file and the loader line added by this project. It does not remove MPV, yt-dlp, or fzf.
+Windows PowerShell:
 
-## Notes
+```powershell
+.\uninstall.ps1
+```
 
-- Search uses yt-dlp's YouTube search integration.
-- Playback depends on YouTube availability, network conditions, and yt-dlp compatibility.
-- This project streams/plays media; it does not include a download feature.
-- Use the tools in accordance with the source's terms and applicable copyright law.
+## Compatibility notes
+
+- The original `yt` and `ya` command names and basic playback behavior are retained.
+- Linux Bash keeps the same install target used by v2.0.0.
+- macOS Zsh and Windows PowerShell use native shell integrations.
+- Windows CMD is not supported in this release.
+- MPV playback requires an available audio/video output on the machine. A headless server can still search, but local playback needs a usable output or a separate remote-playback design.
+- YouTube availability and yt-dlp compatibility can change over time.
+
+## Development status
+
+The Linux Bash integration is the compatibility baseline. macOS and Windows implementations are included but must be tested on their native operating systems before being advertised as fully verified.
 
 ## License
 

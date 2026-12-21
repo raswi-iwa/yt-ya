@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
+OS="$(uname -s)"
+SHELL_NAME="${SHELL##*/}"
 
-CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bash"
-FUNCTIONS_FILE="$CONFIG_DIR/yt-ya.sh"
-BASHRC="$HOME/.bashrc"
-SOURCE_LINE='[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh"'
-
-if [[ -f "$FUNCTIONS_FILE" ]]; then
-    rm -- "$FUNCTIONS_FILE"
-    printf 'Removed %s\n' "$FUNCTIONS_FILE"
+if [[ "$OS" == "Darwin" && "$SHELL_NAME" == "zsh" ]]; then
+    TARGET="${XDG_CONFIG_HOME:-$HOME/.config}/yt-ya/yt-ya.zsh"
+    PROFILE="$HOME/.zshrc"
+    SOURCE_LINE='[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/yt-ya/yt-ya.zsh" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/yt-ya/yt-ya.zsh"'
+else
+    TARGET="${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh"
+    PROFILE="$HOME/.bashrc"
+    SOURCE_LINE='[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/yt-ya.sh"'
 fi
 
-if [[ -f "$BASHRC" ]]; then
+[[ ! -f "$TARGET" ]] || rm -- "$TARGET"
+if [[ -f "$PROFILE" ]]; then
     tmp="$(mktemp)"
-    grep -Fvx "$SOURCE_LINE" "$BASHRC" > "$tmp" || true
-    sed '/^# yt-ya helpers$/d' "$tmp" > "${BASHRC}.yt-ya-tmp"
-    mv -- "${BASHRC}.yt-ya-tmp" "$BASHRC"
+    grep -Fvx "$SOURCE_LINE" "$PROFILE" > "$tmp" || true
+    sed '/^# yt-ya helpers$/d' "$tmp" > "${PROFILE}.yt-ya-tmp"
+    mv -- "${PROFILE}.yt-ya-tmp" "$PROFILE"
     rm -f -- "$tmp"
-    printf 'Removed yt-ya loader from %s (if present)\n' "$BASHRC"
 fi
-
-printf 'Open a new Bash session or run: source ~/.bashrc\n'
+printf 'Removed yt-ya integration for %s. Open a new shell to finish.\n' "$OS"
