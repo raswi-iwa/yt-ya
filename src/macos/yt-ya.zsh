@@ -59,7 +59,7 @@ _yt_ya_download() {
 _yt_ya_play() {
     local mode="$1"; shift
     local query="$*"
-    local tmp selected video_id status preview_flag=""
+    local tmp selected video_id fzf_status preview_flag=""
     local -a results
 
     if [[ "$mode" == ya && ( "${1:-}" == -d || "${1:-}" == --download ) ]]; then
@@ -104,9 +104,9 @@ _yt_ya_play() {
             --layout=reverse --border --height=80% \
             --prompt="${mode}> " \
             --header="Enter: play | Ctrl-P: ${_YT_YA_PREVIEW_SECONDS}s preview | Esc: cancel" \
-            --bind="ctrl-p:execute(mpv --force-window --length=${_YT_YA_PREVIEW_SECONDS} ${preview_flag} -- https://www.youtube.com/watch?v={5})")"
-    status=$?
-    if (( status != 0 )) || [[ -z "$selected" ]]; then
+            --bind="ctrl-p:execute(mpv --force-window --length=${_YT_YA_PREVIEW_SECONDS} ${preview_flag} -- 'https://www.youtube.com/watch?v={5}')")"
+    fzf_status=$?
+    if (( fzf_status != 0 )) || [[ -z "$selected" ]]; then
         return 130
     fi
     video_id="${selected##*$'\t'}"

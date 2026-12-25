@@ -132,7 +132,7 @@ _yt_ya_download() {
                 --layout=reverse --border --height=80% \
                 --prompt="download> " \
                 --header="Enter: download MP3 | Esc: cancel" \
-                --preview="$_YT_YA_THUMBNAIL_PREVIEW" \
+                --preview="bash -c '$_YT_YA_THUMBNAIL_PREVIEW'" \
                 --preview-window='right:45%:wrap'
         )"
 
@@ -228,9 +228,9 @@ _yt_ya_play() {
             --layout=reverse --border --height=80% \
             --prompt="${mode}> " \
             --header="Enter: play | Ctrl-P: ${_YT_YA_PREVIEW_SECONDS}s preview | Esc: cancel" \
-            --preview="$_YT_YA_THUMBNAIL_PREVIEW" \
+            --preview="bash -c '$_YT_YA_THUMBNAIL_PREVIEW'" \
             --preview-window='right:45%:wrap' \
-            --bind="ctrl-p:execute(mpv --force-window --length=${_YT_YA_PREVIEW_SECONDS} ${preview_flag} -- https://www.youtube.com/watch?v={5})"
+            --bind="ctrl-p:execute(mpv --force-window --length=${_YT_YA_PREVIEW_SECONDS} ${preview_flag} -- 'https://www.youtube.com/watch?v={5}')"
     )"
 
     fzf_status=$?
