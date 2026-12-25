@@ -641,17 +641,30 @@ function Invoke-YtYaDownload {
                 return
             }
 
-            $selected = $rows | & fzf `
-                --delimiter "`t" `
-                --with-nth "1,2,3,4" `
-                --layout reverse `
-                --border `
-                --height "80%" `
-                --prompt 'download> ' `
-                --header 'Select audio to download (Esc to cancel)'
+            $preview = New-YtYaPreviewHelper
+            $previewDir = $preview.Directory
 
-            if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($selected -join ''))) {
-                return
+            $previewCommand = 'powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "' +
+                $preview.Script + '" "{5}"'
+
+            try {
+                $selected = $rows | & fzf `
+                    --delimiter "`t" `
+                    --with-nth "1,2,3,4" `
+                    --layout reverse `
+                    --border `
+                    --height "80%" `
+                    --prompt 'download> ' `
+                    --header 'Select audio to download (Esc to cancel)' `
+                    --preview $previewCommand `
+                    --preview-window "right:60%:wrap"
+
+                if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($selected -join ''))) {
+                    return
+                }
+            }
+            finally {
+                Remove-YtYaPreviewHelper -Directory $previewDir
             }
 
             $parts = ($selected -join "`n") -split "`t"
@@ -694,9 +707,7 @@ function Invoke-YtYa {
         [string[]]$SearchTerms
     )
 
-    # Background update check uses a 24-hour cache.
-    Test-YtYaUpdateNotification
-
+    # Handle download mode before search and update notification.
     if (
         $Mode -eq 'ya' -and
         $SearchTerms.Count -gt 0 -and
@@ -718,6 +729,9 @@ function Invoke-YtYa {
         Write-Error "Usage: $Mode <search terms>"
         return
     }
+
+    # Background update check uses a 24-hour cache.
+    Test-YtYaUpdateNotification
 
     if (-not (Test-YtYaDependencies)) {
         return
@@ -819,9 +833,17 @@ function yt {
 
 function ya {
     param(
+        [switch]$d,
+        [switch]$download,
+
         [Parameter(ValueFromRemainingArguments = $true)]
         [string[]]$SearchTerms
     )
+
+    if ($d -or $download) {
+        Invoke-YtYa -Mode ya -SearchTerms (@('--download') + $SearchTerms)
+        return
+    }
 
     Invoke-YtYa -Mode ya -SearchTerms $SearchTerms
 }
