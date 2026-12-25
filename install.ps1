@@ -1,4 +1,4 @@
-# yt-ya v2.1.0 Windows PowerShell installer
+# yt-ya v2.2.0 Windows PowerShell installer
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $InstallDir = Join-Path $env:LOCALAPPDATA "yt-ya"
@@ -25,7 +25,7 @@ $ProfileText = Get-Content -LiteralPath $ProfilePath -Raw
 if ($ProfileText -notlike "*$SourceLine*") {
     Add-Content -LiteralPath $ProfilePath -Value "`r`n# yt-ya helpers`r`n$SourceLine"
 }
-Write-Host "Installed yt-ya 2.1.0 to $Target"
+Write-Host "Installed yt-ya 2.2.0 to $Target"
 Write-Host "PowerShell profile checked: $ProfilePath"
 Write-Host "Restart PowerShell or run: . `$PROFILE"
-Write-Host "Install MPV and yt-dlp, and optionally fzf; make sure their executables are on PATH."
+Write-Host "Playback requires MPV and yt-dlp. Audio downloads require yt-dlp and FFmpeg. fzf is optional; make sure executables are on PATH."

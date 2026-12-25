@@ -1,74 +1,70 @@
 # yt-ya
 
-Minimal cross-platform command-line YouTube search and playback helpers.
+Minimal cross-platform command-line YouTube search, playback, and audio-download helpers.
 
-**Current release target: v2.1.0**
+**Development version: v2.2.0 (not yet a stable release).**
 
 ## Commands
 
 ```text
-yt <search terms>       Search and play video
-ya <search terms>       Search and play audio only
-yt-ya --help            Show help
-yt-ya --version         Show version
+yt <search terms>             Search and play video
+ya <search terms>             Search and play audio only
+ya -d <search terms|URL>      Download audio as MP3
+ya --download <terms|URL>    Download audio as MP3
+yt-ya --help                  Show help
+yt-ya --version               Show version
 ```
 
-When `fzf` is installed, the commands show up to 10 search results for interactive selection. Press Enter to play or Esc to cancel. Without `fzf`, direct MPV/yt-dlp playback is used.
+For downloads, a search query opens an interactive list when `fzf` is installed. Choose a result and press Enter; Esc cancels. Without `fzf`, yt-dlp downloads the first search result. A direct HTTP(S) URL is downloaded without searching.
 
-This project does not download media.
+Downloaded files are saved by default to `~/Music/yt-ya` on Linux/macOS and the user's Music folder under `yt-ya` on Windows. Set `YT_YA_DOWNLOAD_DIR` to override the directory on any platform.
+
+Audio extraction to MP3 requires `yt-dlp` and `ffmpeg`. `yt-dlp` obtains the source audio; FFmpeg converts it to MP3. `--audio-quality 0` asks for the best variable bitrate quality available from the conversion encoder. This does not improve the quality of the original source.
 
 ## Platform support
 
-| Platform | Shell integration | Status in this release |
+| Platform | Shell integration | Status |
 |---|---|---|
-| Linux distributions | Bash | Supported by implementation; tested syntax |
-| macOS | Zsh | Implementation included; requires testing on macOS |
-| macOS | Bash | Uses Linux Bash integration; requires testing on macOS |
-| Windows 10/11 | PowerShell | Implementation included; requires testing on Windows |
+| Linux distributions | Bash | Implementation included; syntax-tested |
+| macOS | Zsh | Implementation included; native testing required |
+| macOS | Bash | Uses Linux Bash integration; native testing required |
+| Windows 10/11 | PowerShell | Implementation included; native testing required |
 | Windows CMD | — | Not supported |
 | WSL | Bash | Use Linux instructions inside WSL |
 
-Platform availability is not the same as a completed runtime test. See the release notes and test checklist.
-
 ## Dependencies
 
-Required on every platform:
-- MPV
-- yt-dlp
-
-Optional:
-- fzf (interactive result selection)
+Playback requires `mpv` and `yt-dlp`. Download requires `yt-dlp` and `ffmpeg`. `fzf` is optional.
 
 ### Arch Linux / CachyOS
 
 ```bash
-sudo pacman -S --needed mpv yt-dlp fzf
+sudo pacman -S --needed mpv yt-dlp ffmpeg fzf
 ```
 
 ### Debian / Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install mpv fzf
+sudo apt install mpv ffmpeg fzf
 ```
 
 Install or update `yt-dlp` using a current method documented by the yt-dlp project if the distribution package is too old.
 
 ### macOS
 
-Using Homebrew:
-
 ```bash
-brew install mpv yt-dlp fzf
+brew install mpv yt-dlp ffmpeg fzf
 ```
 
 ### Windows
 
-Install MPV, yt-dlp, and optionally fzf, then ensure their executable directories are on `PATH`. For example, with WinGet where package IDs are available:
+Install MPV, yt-dlp, FFmpeg, and optionally fzf, then ensure their executable directories are on `PATH`. For example:
 
 ```powershell
 winget install mpv.mpv
 winget install yt-dlp.yt-dlp
+winget install Gyan.FFmpeg
 ```
 
 Install fzf using its official Windows installation instructions.
@@ -83,7 +79,7 @@ chmod +x install.sh
 source ~/.bashrc
 ```
 
-The Linux installer retains the v2.0.0 integration path: `~/.config/bash/yt-ya.sh`, and adds a guarded loader line to `~/.bashrc`. Existing installed function files are backed up before replacement.
+The Linux installer retains the integration path `~/.config/bash/yt-ya.sh` and adds a guarded loader line to `~/.bashrc`. Existing installed function files are backed up before replacement.
 
 ### macOS (Zsh)
 
@@ -93,11 +89,7 @@ chmod +x install.sh
 source ~/.zshrc
 ```
 
-The installer selects the Zsh integration when running on macOS with Zsh as the login shell.
-
 ### Windows (PowerShell)
-
-Open PowerShell in the project directory:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
@@ -105,34 +97,20 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 . $PROFILE
 ```
 
-The installer copies the integration to `%LOCALAPPDATA%\yt-ya` and adds a source line to the current PowerShell profile if it is not already present. Review the script before running it.
-
 ## Uninstall
 
-Linux/macOS:
+Linux/macOS: `./uninstall.sh`
 
-```bash
-./uninstall.sh
-```
+Windows PowerShell: `./uninstall.ps1`
 
-Windows PowerShell:
+## Compatibility and notes
 
-```powershell
-.\uninstall.ps1
-```
-
-## Compatibility notes
-
-- The original `yt` and `ya` command names and basic playback behavior are retained.
-- Linux Bash keeps the same install target used by v2.0.0.
-- macOS Zsh and Windows PowerShell use native shell integrations.
-- Windows CMD is not supported in this release.
-- MPV playback requires an available audio/video output on the machine. A headless server can still search, but local playback needs a usable output or a separate remote-playback design.
-- YouTube availability and yt-dlp compatibility can change over time.
-
-## Development status
-
-The Linux Bash integration is the compatibility baseline. macOS and Windows implementations are included but must be tested on their native operating systems before being advertised as fully verified.
+- Existing `yt <query>` and `ya <query>` playback behavior is retained.
+- `ya -d` and `ya --download` are the new download modes.
+- MP3 extraction uses FFmpeg. The original source's quality is the upper limit; conversion cannot restore missing audio detail.
+- Use downloads only when you have the rights or permission to save the content, and follow the platform's terms and applicable law.
+- MPV playback requires an available audio/video output. A headless server can search and download, but local playback needs an output or remote-playback setup.
+- macOS and Windows implementations need native testing before a stable release.
 
 ## License
 

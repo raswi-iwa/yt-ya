@@ -30,6 +30,7 @@ touch "$PROFILE"
 if ! grep -Fqx "$SOURCE_LINE" "$PROFILE"; then
     printf '\n# yt-ya helpers\n%s\n' "$SOURCE_LINE" >> "$PROFILE"
 fi
-printf 'Installed yt-ya 2.1.0 to: %s\n' "$TARGET"
+printf 'Installed yt-ya 2.2.0 to: %s\n' "$TARGET"
 printf 'Shell profile checked: %s\n' "$PROFILE"
-printf 'Open a new shell or source the profile to activate.\n'
+printf 'Download mode also requires yt-dlp and ffmpeg; fzf is optional.
+Open a new shell or source the profile to activate.\n'

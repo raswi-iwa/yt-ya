@@ -2,6 +2,20 @@
 
 All notable changes to yt-ya are documented here.
 
+## [2.2.0] - Unreleased
+
+### Added
+- `ya -d <query|URL>` and `ya --download <query|URL>` to download audio as MP3.
+- Interactive selection of up to 10 search results when fzf is available.
+- Direct URL downloads and first-result search fallback when fzf is unavailable.
+- Default output directory under the user's Music folder, configurable with `YT_YA_DOWNLOAD_DIR`.
+- FFmpeg dependency checks for audio extraction.
+
+### Compatibility
+- Existing `yt` and `ya` playback commands remain available.
+- Playback still requires MPV and yt-dlp; audio download requires yt-dlp and FFmpeg.
+- macOS and Windows implementations remain pending native-platform testing.
+
 ## [2.1.0] - Unreleased
 
 ### Added
@@ -10,16 +24,6 @@ All notable changes to yt-ya are documented here.
 - Windows PowerShell integration.
 - Platform-aware installer and uninstaller.
 - Documentation for Linux, macOS, Windows, and WSL.
-
-### Compatibility
-- Preserves the Linux Bash command names `yt`, `ya`, and `yt-ya`.
-- Preserves the Linux Bash install location `~/.config/bash/yt-ya.sh`.
-- Keeps `mpv` and `yt-dlp` as required dependencies and `fzf` optional.
-
-### Notes
-- macOS and Windows implementations require native-platform testing before a stable release.
-- Windows CMD is not supported.
-- No media download feature is included.
 
 ## [2.0.0] - 2026-12-21
 
@@ -34,10 +38,6 @@ All notable changes to yt-ya are documented here.
 - `mpv` and `yt-dlp` are required; `fzf` is optional.
 - Direct playback remains available without fzf.
 
-### Not included
-- Media downloading.
-
 ## [1.0.0]
 
 - Initial Bash helpers for video and audio playback.
-- Basic installer and uninstaller.

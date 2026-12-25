@@ -1,5 +1,5 @@
-# yt-ya v2.1.0 - macOS Zsh integration
-_YT_YA_VERSION="2.1.0"
+# yt-ya v2.2.0 - macOS Zsh integration
+_YT_YA_VERSION="2.2.0"
 
 _yt_ya_requirements() {
     local missing=()
@@ -11,12 +11,61 @@ _yt_ya_requirements() {
     fi
 }
 
+_yt_ya_download() {
+    local query="$*" tmp selected video_id target output_dir
+    local -a results
+    if [[ -z "$query" ]]; then
+        print -u2 -- 'Usage: ya --download <search terms|URL>'
+        return 2
+    fi
+    (( $+commands[yt-dlp] )) || { print -u2 -- 'yt-ya: download requires yt-dlp.'; return 127; }
+    (( $+commands[ffmpeg] )) || { print -u2 -- 'yt-ya: download requires ffmpeg.'; return 127; }
+
+    output_dir="${YT_YA_DOWNLOAD_DIR:-$HOME/Music/yt-ya}"
+    command mkdir -p -- "$output_dir" || return 1
+    if [[ "$query" == http://* || "$query" == https://* ]]; then
+        target="$query"
+    elif (( $+commands[fzf] )); then
+        tmp="$(command mktemp)" || return 1
+        if ! command yt-dlp --flat-playlist --no-warnings \
+            --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(id)s' \
+            "ytsearch10:$query" >| "$tmp"; then
+            command rm -f -- "$tmp"
+            print -u2 -- 'yt-ya: search failed. Check your connection or update yt-dlp.'
+            return 1
+        fi
+        results=("${(@f)$(<"$tmp")}")
+        command rm -f -- "$tmp"
+        if (( ${#results[@]} == 0 )) || [[ -z "${results[1]}" ]]; then
+            print -u2 -- "yt-ya: no results found for: $query"
+            return 1
+        fi
+        selected="$(printf '%s\n' "${results[@]}" | command fzf --delimiter=$'\t' --with-nth=1,2,3 \
+            --layout=reverse --border --height=80% --prompt='download> ' \
+            --header='Select audio to download (Esc to cancel)')"
+        [[ -n "$selected" ]] || return 130
+        video_id="${selected##*$'\t'}"
+        [[ -n "$video_id" ]] || { print -u2 -- 'yt-ya: could not read selected video ID.'; return 1; }
+        target="https://www.youtube.com/watch?v=$video_id"
+    else
+        target="ytsearch1:$query"
+    fi
+    print -- "yt-ya: downloading audio as MP3 to $output_dir"
+    command yt-dlp --no-warnings --extract-audio --audio-format mp3 --audio-quality 0 \
+        --embed-metadata --output "$output_dir/%(title)s.%(ext)s" -- "$target"
+}
+
 _yt_ya_play() {
     local mode="$1"; shift
     local query="$*"
     local tmp selected video_id status
     local -a results
 
+    if [[ "$mode" == ya && ( "${1:-}" == -d || "${1:-}" == --download ) ]]; then
+        shift
+        _yt_ya_download "$@"
+        return $?
+    fi
     if [[ -z "$query" ]]; then
         print -u2 -- "Usage: $mode <search terms>"
         return 2
@@ -24,7 +73,7 @@ _yt_ya_play() {
     _yt_ya_requirements || return $?
 
     if (( ! $+commands[fzf] )); then
-        if [[ "$mode" == "ya" ]]; then
+        if [[ "$mode" == ya ]]; then
             command mpv --no-video -- "ytdl://ytsearch:$query"
         else
             command mpv -- "ytdl://ytsearch:$query"
@@ -37,7 +86,7 @@ _yt_ya_play() {
         --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(id)s' \
         "ytsearch10:$query" >| "$tmp"; then
         command rm -f -- "$tmp"
-        print -u2 -- "yt-ya: search failed. Check your connection or update yt-dlp."
+        print -u2 -- 'yt-ya: search failed. Check your connection or update yt-dlp.'
         return 1
     fi
     results=("${(@f)$(<"$tmp")}")
@@ -51,19 +100,14 @@ _yt_ya_play() {
     selected="$(printf '%s\n' "${results[@]}" |
         command fzf --delimiter=$'\t' --with-nth=1,2,3 \
             --layout=reverse --border --height=80% \
-            --prompt="${mode}> " \
-            --header='Select a result (Esc to cancel)')"
+            --prompt="${mode}> " --header='Select a result (Esc to cancel)')"
     status=$?
     if (( status != 0 )) || [[ -z "$selected" ]]; then
         return 130
     fi
-
     video_id="${selected##*$'\t'}"
-    if [[ -z "$video_id" ]]; then
-        print -u2 -- "yt-ya: could not read the selected video ID."
-        return 1
-    fi
-    if [[ "$mode" == "ya" ]]; then
+    [[ -n "$video_id" ]] || { print -u2 -- 'yt-ya: could not read selected video ID.'; return 1; }
+    if [[ "$mode" == ya ]]; then
         command mpv --no-video -- "https://www.youtube.com/watch?v=$video_id"
     else
         command mpv -- "https://www.youtube.com/watch?v=$video_id"
@@ -76,12 +120,12 @@ ya() { _yt_ya_play ya "$@"; }
 yt-ya() {
     case "${1:-}" in
         --help|-h)
-            print -- "yt-ya - YouTube search and MPV playback"
-            print -- "Usage: yt <query> | ya <query> | yt-ya --version"
-            print -- "Required: mpv, yt-dlp; optional: fzf"
-            print -- "No download feature is included."
+            print -- 'yt-ya - YouTube search, playback, and audio download'
+            print -- 'Usage: yt <query> | ya <query> | ya -d <query|URL> | yt-ya --version'
+            print -- 'Playback requires mpv and yt-dlp; download requires yt-dlp and ffmpeg.'
+            print -- 'Optional: fzf. Default download directory: ~/Music/yt-ya'
             ;;
         --version|-v) print -- "yt-ya ${_YT_YA_VERSION}" ;;
-        *) print -u2 -- "Usage: yt-ya --help | --version"; return 2 ;;
+        *) print -u2 -- 'Usage: yt-ya --help | --version'; return 2 ;;
     esac
 }
