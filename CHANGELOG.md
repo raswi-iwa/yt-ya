@@ -2,6 +2,17 @@
 
 All notable changes to yt-ya are documented here.
 
+## [2.3.0] - Unreleased
+
+### Added
+- Display video metadata (title, duration, channel, views, and ID).
+- Add thumbnail previews in interactive fzf search.
+- Add a 15-second MPV preview on Ctrl-P in fzf.
+- Configure preview duration with `YT_YA_PREVIEW_SECONDS`.
+
+### Preserved
+- Existing video playback, audio-only playback, and MP3 download workflows.
+
 ## [2.2.0] - Unreleased
 
 ### Added

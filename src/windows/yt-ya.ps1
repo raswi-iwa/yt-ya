@@ -1,5 +1,6 @@
-# yt-ya v2.2.0 - Windows PowerShell integration
-$script:YT_YA_VERSION = "2.2.0"
+# yt-ya v2.3.0 - Windows PowerShell integration
+$script:YT_YA_VERSION = "2.3.0"
+$script:YT_YA_PREVIEW_SECONDS = if ($env:YT_YA_PREVIEW_SECONDS) { $env:YT_YA_PREVIEW_SECONDS } else { 15 }
 
 function Test-YtYaDependencies {
     param([switch]$Download)
@@ -32,10 +33,10 @@ function Invoke-YtYaDownload {
     } else {
         $fzf = Get-Command fzf -ErrorAction SilentlyContinue
         if ($fzf) {
-            $rows = @(& yt-dlp --flat-playlist --no-warnings --print "%(title)s`t%(duration_string)s`t%(channel)s`t%(id)s" "ytsearch10:$query")
+            $rows = @(& yt-dlp --flat-playlist --no-warnings --print "%(title)s`t%(duration_string)s`t%(channel)s`t%(view_count)s`t%(id)s" "ytsearch10:$query")
             if ($LASTEXITCODE -ne 0) { Write-Error 'yt-ya: search failed. Check your connection or update yt-dlp.'; return }
             if ($rows.Count -eq 0) { Write-Error "yt-ya: no results found for: $query"; return }
-            $selected = $rows | & fzf --delimiter "`t" --with-nth "1,2,3" --layout reverse --border --height "80%" --prompt 'download> ' --header 'Select audio to download (Esc to cancel)'
+            $selected = $rows | & fzf --delimiter "`t" --with-nth "1,2,3,4" --layout reverse --border --height "80%" --prompt 'download> ' --header 'Select audio to download (Esc to cancel)'
             if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($selected -join ''))) { return }
             $parts = ($selected -join "`n") -split "`t"
             $videoId = $parts[-1].Trim()
@@ -72,10 +73,10 @@ function Invoke-YtYa {
         return
     }
 
-    $rows = @(& yt-dlp --flat-playlist --no-warnings --print "%(title)s`t%(duration_string)s`t%(channel)s`t%(id)s" "ytsearch10:$query")
+    $rows = @(& yt-dlp --flat-playlist --no-warnings --print "%(title)s`t%(duration_string)s`t%(channel)s`t%(view_count)s`t%(id)s" "ytsearch10:$query")
     if ($LASTEXITCODE -ne 0) { Write-Error "yt-ya: search failed. Check your connection or update yt-dlp."; return }
     if ($rows.Count -eq 0) { Write-Error "yt-ya: no results found for: $query"; return }
-    $selected = $rows | & fzf --delimiter "`t" --with-nth "1,2,3" --layout reverse --border --height "80%" --prompt "$Mode> " --header "Select a result (Esc to cancel)"
+    $selected = $rows | & fzf --delimiter "`t" --with-nth "1,2,3,4" --layout reverse --border --height "80%" --prompt "$Mode> " --header "Enter: play | Ctrl-P: $($script:YT_YA_PREVIEW_SECONDS)s preview | Esc: cancel" --bind "ctrl-p:execute(mpv --force-window --length=$($script:YT_YA_PREVIEW_SECONDS) $(if ($Mode -eq 'ya') { '--no-video' }) -- https://www.youtube.com/watch?v={5})"
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($selected -join ""))) { return }
     $parts = ($selected -join "`n") -split "`t"
     $videoId = $parts[-1].Trim()
@@ -106,6 +107,7 @@ Usage:
 Playback requires: mpv, yt-dlp
 Download requires: yt-dlp, ffmpeg
 Optional: fzf (interactive result selection)
+In fzf, Ctrl-P plays a 15-second preview. Set YT_YA_PREVIEW_SECONDS to change it.
 Default download directory: Music\\yt-ya
 Set YT_YA_DOWNLOAD_DIR to change it.
 "@

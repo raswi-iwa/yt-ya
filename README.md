@@ -2,7 +2,7 @@
 
 Minimal cross-platform command-line YouTube search, playback, and audio-download helpers.
 
-**Development version: v2.2.0 (not yet a stable release).**
+**Development version: v2.3.0 (not yet a stable release).**
 
 ## Commands
 
@@ -34,7 +34,7 @@ Audio extraction to MP3 requires `yt-dlp` and `ffmpeg`. `yt-dlp` obtains the sou
 
 ## Dependencies
 
-Playback requires `mpv` and `yt-dlp`. Download requires `yt-dlp` and `ffmpeg`. `fzf` is optional.
+Playback requires `mpv` and `yt-dlp`. Download requires `yt-dlp` and `ffmpeg`. `fzf` is optional. In the interactive search picker, press `Ctrl-P` to play a 15-second preview in MPV. Search results include title, duration, channel, and view count. Set `YT_YA_PREVIEW_SECONDS` to change the preview duration.
 
 ### Arch Linux / CachyOS
 

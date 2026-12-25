@@ -1,5 +1,6 @@
-# yt-ya v2.2.0 - macOS Zsh integration
-_YT_YA_VERSION="2.2.0"
+# yt-ya v2.3.0 - macOS Zsh integration
+_YT_YA_VERSION="2.3.0"
+_YT_YA_PREVIEW_SECONDS="${YT_YA_PREVIEW_SECONDS:-15}"
 
 _yt_ya_requirements() {
     local missing=()
@@ -28,7 +29,7 @@ _yt_ya_download() {
     elif (( $+commands[fzf] )); then
         tmp="$(command mktemp)" || return 1
         if ! command yt-dlp --flat-playlist --no-warnings \
-            --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(id)s' \
+            --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(view_count)s\t%(id)s' \
             "ytsearch10:$query" >| "$tmp"; then
             command rm -f -- "$tmp"
             print -u2 -- 'yt-ya: search failed. Check your connection or update yt-dlp.'
@@ -40,7 +41,7 @@ _yt_ya_download() {
             print -u2 -- "yt-ya: no results found for: $query"
             return 1
         fi
-        selected="$(printf '%s\n' "${results[@]}" | command fzf --delimiter=$'\t' --with-nth=1,2,3 \
+        selected="$(printf '%s\n' "${results[@]}" | command fzf --delimiter=$'\t' --with-nth=1,2,3,4 \
             --layout=reverse --border --height=80% --prompt='download> ' \
             --header='Select audio to download (Esc to cancel)')"
         [[ -n "$selected" ]] || return 130
@@ -58,7 +59,7 @@ _yt_ya_download() {
 _yt_ya_play() {
     local mode="$1"; shift
     local query="$*"
-    local tmp selected video_id status
+    local tmp selected video_id status preview_flag=""
     local -a results
 
     if [[ "$mode" == ya && ( "${1:-}" == -d || "${1:-}" == --download ) ]]; then
@@ -83,7 +84,7 @@ _yt_ya_play() {
 
     tmp="$(command mktemp)" || return 1
     if ! command yt-dlp --flat-playlist --no-warnings \
-        --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(id)s' \
+        --print $'%(title)s\t%(duration_string)s\t%(channel)s\t%(view_count)s\t%(id)s' \
         "ytsearch10:$query" >| "$tmp"; then
         command rm -f -- "$tmp"
         print -u2 -- 'yt-ya: search failed. Check your connection or update yt-dlp.'
@@ -97,10 +98,13 @@ _yt_ya_play() {
         return 1
     fi
 
+    [[ "$mode" == ya ]] && preview_flag="--no-video"
     selected="$(printf '%s\n' "${results[@]}" |
-        command fzf --delimiter=$'\t' --with-nth=1,2,3 \
+        command fzf --delimiter=$'\t' --with-nth=1,2,3,4 \
             --layout=reverse --border --height=80% \
-            --prompt="${mode}> " --header='Select a result (Esc to cancel)')"
+            --prompt="${mode}> " \
+            --header="Enter: play | Ctrl-P: ${_YT_YA_PREVIEW_SECONDS}s preview | Esc: cancel" \
+            --bind="ctrl-p:execute(mpv --force-window --length=${_YT_YA_PREVIEW_SECONDS} ${preview_flag} -- https://www.youtube.com/watch?v={5})")"
     status=$?
     if (( status != 0 )) || [[ -z "$selected" ]]; then
         return 130
@@ -123,7 +127,8 @@ yt-ya() {
             print -- 'yt-ya - YouTube search, playback, and audio download'
             print -- 'Usage: yt <query> | ya <query> | ya -d <query|URL> | yt-ya --version'
             print -- 'Playback requires mpv and yt-dlp; download requires yt-dlp and ffmpeg.'
-            print -- 'Optional: fzf. Default download directory: ~/Music/yt-ya'
+            print -- 'Optional: fzf. Ctrl-P previews 15 seconds; set YT_YA_PREVIEW_SECONDS to change it.'
+            print -- 'Default download directory: ~/Music/yt-ya'
             ;;
         --version|-v) print -- "yt-ya ${_YT_YA_VERSION}" ;;
         *) print -u2 -- 'Usage: yt-ya --help | --version'; return 2 ;;
