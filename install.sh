@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 OS="$(uname -s)"
 SHELL_NAME="${SHELL##*/}"
-VERSION="2.3.0"
+VERSION="2.3.1"
 
 backup_if_needed() {
     local source="$1"

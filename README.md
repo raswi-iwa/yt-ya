@@ -2,169 +2,143 @@
 
 Minimal cross-platform command-line YouTube search, playback, and audio-download tool.
 
-**Development version: v2.3.0 (not yet a stable release).**
+**Development version: v2.3.1 (not yet a stable release).**
 
 ## Features
 
 - Search YouTube videos directly from the terminal.
 - Play videos using MPV.
-- Play audio only.
-- Download audio as MP3.
-- Display video metadata (title, duration, channel, views, and ID).
-- Interactive video selection using FZF.
-- Thumbnail previews in interactive search.
-- Preview videos using MPV with `Ctrl-P`.
-- Configure preview duration.
-- Cross-platform shell integration for Linux, macOS, and Windows.
+- Download audio from YouTube.
+- Display video information and thumbnail previews.
+- Preview videos before playing.
+- Cross-platform support for Linux, macOS, and Windows.
+- Check for new stable releases.
+- Receive update notifications automatically.
+- Update yt-ya manually from the terminal.
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `yt <search terms>` | Search and play video |
-| `ya <search terms>` | Search and play audio only |
-| `ya -d <search terms\|URL>` | Download audio as MP3 |
-| `ya --download <terms\|URL>` | Download audio as MP3 |
-| `yt-ya --help` | Show help |
-| `yt-ya --version` | Show version |
+```text
+yt <search terms>             Search and play video
+ya <search terms>             Search and play video (alias)
 
-## Download behavior
+yt -d <search terms>          Download audio
+ya -d <search terms>          Download audio
 
-When downloading audio:
+yt-ya --version               Show version
+yt-ya --help                  Show help
+yt-ya --check-update          Check for updates
+yt-ya --update                Install the latest stable release
+```
 
-- A search query opens an interactive FZF selection if FZF is installed.
-- Press `Enter` to select a video.
-- Press `Esc` to cancel.
-- Without FZF, yt-dlp downloads the first search result.
-- A direct HTTP(S) URL is downloaded without searching.
+## Update System
 
-### Download directory
+yt-ya includes a built-in update checker.
 
-Default download location:
-
-- Linux/macOS: `~/Music/yt-ya`
-- Windows: `%USERPROFILE%\Music\yt-ya`
-
-You can change the download directory using:
+### Manual update check
 
 ```bash
-export YT_YA_DOWNLOAD_DIR="/your/custom/directory"
+yt-ya --check-update
 ```
 
-On Windows PowerShell:
+Checks GitHub Releases for the latest stable version.
 
-```powershell
-$env:YT_YA_DOWNLOAD_DIR = "D:\Music\yt-ya"
+### Manual update
+
+```bash
+yt-ya --update
 ```
 
-### MP3 conversion
+Downloads and installs the latest stable release.
 
-Audio extraction requires `yt-dlp` and `FFmpeg`.
+### Automatic update notification
 
-- yt-dlp retrieves the source audio.
-- FFmpeg converts it to MP3.
-- The selected audio quality controls the MP3 encoding quality, not the quality of the original source.
+- Checks for updates when running `yt` or `ya` with a search query.
+- Uses a 24-hour cache to avoid unnecessary requests.
+- Only displays notifications; it never installs updates automatically.
+- Manual update checks bypass the cache.
+- Only stable GitHub Releases are considered.
+- Prereleases and development branches are excluded.
 
-The project uses `--audio-quality 0` to request the best variable-bitrate quality from the encoder. It cannot restore quality that is missing from the original audio.
+### Update safety
 
-## Platform support
+The updater is designed to:
+
+- Back up the existing script before replacement.
+- Validate the downloaded source before installation.
+- Verify the installed file after replacement.
+- Restore the backup if installation fails.
+- Preserve user configuration and download directories.
+
+## Download Behavior
+
+Downloaded audio is saved to the configured download directory.
+
+yt-ya uses yt-dlp for downloading and supports MP3 conversion when the required dependencies are available.
+
+## Platform Support
 
 | Platform | Shell | Status |
 |---|---|---|
 | Linux | Bash | Tested on Arch Linux |
 | macOS | Zsh | Implementation included; native testing pending |
-| macOS | Bash | Uses Linux Bash integration; native testing pending |
-| Windows 10/11 | PowerShell | Tested on Windows Terminal |
-| Windows CMD | — | Not supported |
-| WSL | Bash | Use Linux instructions inside WSL |
+| macOS | Bash | Uses Linux Bash integration; testing pending |
+| Windows | PowerShell | Tested |
+| Windows | CMD | Not supported |
+| WSL | Bash | Supported |
 
 ## Requirements
 
-### Core dependencies
+### Linux
 
-| Dependency | Purpose |
-|---|---|
-| MPV | Video and audio playback |
-| yt-dlp | YouTube search and media extraction |
-| FFmpeg | MP3 conversion |
-| FZF | Interactive video selection |
-| Chafa | Thumbnail previews in supported terminals |
+- Bash
+- curl
+- Python 3
+- unzip
+- yt-dlp
+- MPV
+- fzf
+- chafa
+- ffmpeg (for audio conversion)
 
-FZF is optional for basic commands, but required for interactive video selection.
-
-### Preview controls
-
-Inside the FZF interface:
-
-| Key | Action |
-|---|---|
-| `Ctrl-P` | Play a short MPV preview |
-| `Enter` | Select and play the video |
-| `Esc` | Exit selection |
-
-The default MPV preview duration is 15 seconds.
-
-Change the duration using:
+Arch Linux:
 
 ```bash
-export YT_YA_PREVIEW_SECONDS=30
+sudo pacman -S curl python unzip yt-dlp mpv fzf chafa ffmpeg
 ```
 
-On Windows PowerShell:
-
-```powershell
-$env:YT_YA_PREVIEW_SECONDS = "30"
-```
-
-### Installing dependencies
-
-#### Arch Linux
+Debian / Ubuntu:
 
 ```bash
-sudo pacman -S --needed mpv yt-dlp ffmpeg fzf chafa
+sudo apt install curl python3 unzip mpv fzf chafa ffmpeg
 ```
 
-#### Debian / Ubuntu
+### macOS
+
+- Zsh
+- curl
+- Python 3
+- unzip
+- yt-dlp
+- MPV
+- fzf
+- chafa
+- ffmpeg
+
+Install dependencies with Homebrew:
 
 ```bash
-sudo apt update
-sudo apt install mpv ffmpeg fzf chafa
+brew install yt-dlp mpv fzf chafa ffmpeg
 ```
 
-Install or update yt-dlp using an appropriate current installation method if the distribution package is outdated.
+### Windows
 
-#### macOS
-
-Using Homebrew:
-
-```bash
-brew install mpv yt-dlp ffmpeg fzf chafa
-```
-
-#### Windows
-
-Use Windows Terminal with PowerShell.
-
-Install dependencies using WinGet:
-
-```powershell
-winget install mpv.mpv
-winget install yt-dlp.yt-dlp
-winget install Gyan.FFmpeg
-winget install --id hpjansson.Chafa -e
-```
-
-Install FZF using its official Windows installation instructions.
-
-Make sure all dependencies are available in your `PATH`.
-
-**Windows thumbnail preview requires:**
-
-- Windows Terminal with Sixel graphics support.
-- Chafa.
-- FZF.
-
-PowerShell is the shell used to run yt-ya. Windows Terminal is the terminal application used to display the thumbnail previews.
+- Windows PowerShell
+- yt-dlp
+- MPV
+- fzf
+- chafa
+- ffmpeg (for audio conversion)
 
 ## Installation
 
@@ -180,56 +154,16 @@ cd yt-ya
 Run the installer:
 
 ```bash
-chmod +x install.sh
-./install.sh
+bash install.sh
 ```
 
-Reload Bash:
-
-```bash
-source ~/.bashrc
-```
-
-### macOS
+### Windows
 
 Clone the repository:
 
-```bash
+```powershell
 git clone https://github.com/raswi-iwa/yt-ya.git
 cd yt-ya
-```
-
-Run the installer:
-
-```bash
-chmod +x install.sh
-./install.sh
-```
-
-Reload Zsh:
-
-```zsh
-source ~/.zshrc
-```
-
-Native macOS testing is still pending.
-
-### Windows 10/11
-
-**Use Windows Terminal for installation and everyday use.**
-
-1. Open Windows Terminal.
-2. Start a PowerShell session.
-3. Navigate to the cloned repository:
-
-```powershell
-cd D:\yt-ya
-```
-
-If script execution is blocked, run:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 Run the installer:
@@ -238,48 +172,20 @@ Run the installer:
 .\install.ps1
 ```
 
-The installer:
-
-- Installs yt-ya under `%LOCALAPPDATA%\yt-ya`.
-- Adds the integration to your PowerShell profile.
-- Creates a backup when replacing a different existing installation.
-
-Restart Windows Terminal or reload your profile:
-
-```powershell
-. $PROFILE
-```
-
 ## Uninstallation
 
-### Linux / macOS
-
-From the repository directory:
-
-```bash
-./uninstall.sh
-```
-
-### Windows
-
-Open Windows Terminal with PowerShell, navigate to the repository, and run:
-
-```powershell
-.\uninstall.ps1
-```
+Use the corresponding uninstall script if it is included in your installation.
 
 ## Notes
 
-- Existing video playback and audio-only playback workflows are preserved.
-- Audio downloads use MP3 conversion through FFmpeg.
-- MP3 encoding cannot improve the original source quality.
-- Windows thumbnail previews require Chafa and a Sixel-compatible Windows Terminal.
-- Linux testing has been performed on Arch Linux.
-- Windows testing has been performed using PowerShell in Windows Terminal.
-- macOS implementation is included, but native testing is pending.
-- You are responsible for ensuring that downloaded content complies with applicable copyright laws and YouTube's terms of service.
-- MPV requires a supported audio or video output environment.
+- yt-ya is a command-line helper, not a standalone media player.
+- Playback uses MPV.
+- YouTube search and download functionality relies on yt-dlp.
+- Some features depend on external command-line tools.
+- macOS implementation has not been tested natively.
+- The v2.3.1 updater has not yet been tested against a published v2.3.1 GitHub Release.
+- v2.3.1 is currently a development version, not a stable release.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+MIT License.

@@ -1,8 +1,8 @@
 
-# yt-ya v2.3.0 Windows PowerShell installer
+# yt-ya v2.3.1 Windows PowerShell installer
 
 $ErrorActionPreference = "Stop"
-$Version = "2.3.0"
+$Version = "2.3.1"
 
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = Join-Path $ProjectRoot "src\windows\yt-ya.ps1"
