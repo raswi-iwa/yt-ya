@@ -2,7 +2,7 @@
 
 All notable changes to yt-ya are documented here.
 
-## [2.3.1] - Unreleased
+## [2.3.1] - 2026-12-26
 
 ### Added
 - Added manual update check with `yt-ya --check-update`.
